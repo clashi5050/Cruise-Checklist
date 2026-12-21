@@ -1,72 +1,45 @@
 const { app } = require("@azure/functions");
-const { getTableClient, PARTITION_KEY, ROW_KEY } = require("../lib/tableClient");
-const { checkPin } = require("../lib/auth");
+const { getTableClient } = require("../lib/tableClient");
+const { resolveList } = require("../lib/store");
 
 app.http("saveState", {
   methods: ["POST"],
   authLevel: "anonymous",
   route: "state",
   handler: async (request, context) => {
-    if (!checkPin(request)) {
-      return { status: 401, jsonBody: { error: "Invalid or missing household PIN." } };
-    }
-
+    const list = resolveList(request);
+    if (!list) return { status: 401, jsonBody: { error: "Invalid or missing PIN or family code." } };
     let body;
-    try {
-      body = await request.json();
-    } catch {
-      return { status: 400, jsonBody: { error: "Body must be JSON." } };
-    }
+    try { body = await request.json(); } catch { return { status: 400, jsonBody: { error: "Body must be JSON." } }; }
     if (!body || typeof body.state !== "object" || body.state === null) {
       return { status: 400, jsonBody: { error: '"state" is required.' } };
     }
-
     const client = getTableClient();
-    const entity = {
-      partitionKey: PARTITION_KEY,
-      rowKey: ROW_KEY,
-      stateJson: JSON.stringify(body.state),
-    };
-
+    const entity = { partitionKey: list.pk, rowKey: list.rk, stateJson: JSON.stringify(body.state) };
     try {
       if (body.version) {
-        // Optimistic concurrency: only overwrite if nobody else has written
-        // since the client last read the state.
-        try {
-          await client.updateEntity(entity, "Replace", { etag: body.version });
-        } catch (err) {
-          if (err.statusCode === 404) {
-            await client.upsertEntity(entity, "Replace");
-          } else {
-            throw err;
-          }
-        }
-      } else {
+        await client.updateEntity(entity, "Replace", { etag: body.version });
+      } else if (list.legacy) {
         await client.upsertEntity(entity, "Replace");
+      } else {
+        await client.updateEntity(entity, "Replace"); // family lists are never created by a save
       }
     } catch (err) {
-      if (err.statusCode === 412 || err.statusCode === 409) {
-        // Someone else saved in between — hand back the current state so the
-        // client can refetch and reapply rather than losing either write.
+      if (err.statusCode === 404) {
+        if (list.legacy) await client.upsertEntity(entity, "Replace");
+        else return { status: 404, jsonBody: { error: "Family list not found." } };
+      } else if (err.statusCode === 412 || err.statusCode === 409) {
         try {
-          const current = await client.getEntity(PARTITION_KEY, ROW_KEY);
-          return {
-            status: 409,
-            jsonBody: { state: JSON.parse(current.stateJson), version: current.etag },
-          };
-        } catch (inner) {
-          context.error("saveState conflict re-read failed", inner);
-        }
+          const cur = await client.getEntity(list.pk, list.rk);
+          return { status: 409, jsonBody: { state: JSON.parse(cur.stateJson), version: cur.etag } };
+        } catch (inner) { context.error("conflict re-read failed", inner); }
         return { status: 409, jsonBody: { error: "Conflict; refetch and retry." } };
+      } else {
+        context.error("saveState failed", err);
+        return { status: 500, jsonBody: { error: "Could not save state." } };
       }
-      context.error("saveState failed", err);
-      return { status: 500, jsonBody: { error: "Could not save state." } };
     }
-
-    const saved = await client.getEntity(PARTITION_KEY, ROW_KEY);
-    return {
-      status: 200,
-      jsonBody: { state: JSON.parse(saved.stateJson), version: saved.etag },
-    };
+    const saved = await client.getEntity(list.pk, list.rk);
+    return { status: 200, jsonBody: { state: JSON.parse(saved.stateJson), version: saved.etag } };
   },
 });

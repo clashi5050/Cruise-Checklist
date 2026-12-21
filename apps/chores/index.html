@@ -16,50 +16,103 @@ label{display:flex;justify-content:space-between;align-items:center;gap:12px;pad
 input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#0b2a5b}
 input:checked+span,label.on span{color:#7b879b;text-decoration:line-through}
 label span{flex:1}
-#gate{max-width:320px;margin:40px auto;text-align:center;padding:0 16px}
-#gate input,#gate button{width:100%;font-size:20px;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #9fb0cc;text-align:center}
-#gate button{background:#c8102e;color:#fff;border:0;font-weight:700}
+#gate,#landing{max-width:320px;margin:40px auto;text-align:center;padding:0 16px}
+#gate input,#gate button,#landing button,#landing .share{display:block;width:100%;font-size:20px;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #9fb0cc;text-align:center}
+#landing button,#landing .share,#gate button{background:#c8102e;color:#fff;border:0;font-weight:700}
+#landing{text-align:center;max-width:340px;margin:40px auto;padding:0 16px}#landing button,#landing .share{width:100%;font-size:19px;padding:14px;margin-top:12px;border-radius:10px;border:0;font-weight:700;background:#c8102e;color:#fff}#landing .alt{background:none;color:#0b2a5b;text-decoration:underline;font-weight:400;font-size:15px}#share{display:none;background:#0b2a5b;color:#fff;border:0;border-radius:8px;padding:6px 12px;margin-top:6px;font-size:13px}.fam #share{display:inline-block}label small{display:block;color:#7b879b;font-size:12px}.add{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e1e7f0;background:#f6f9fd}.add input{flex:1;min-width:0;font-size:16px;padding:9px;border-radius:8px;border:1px solid #9fb0cc}.add button,.del{border:0;border-radius:8px;background:#0b2a5b;color:#fff;font-size:15px;padding:0 14px}.del{background:none;color:#c8102e;font-size:20px;padding:0 6px}#meta{background:#fff;border:1px solid #c9d3e3;border-radius:12px;padding:12px;margin-bottom:12px}#meta input,#meta select{width:100%;font-size:16px;padding:9px;margin-top:6px;border-radius:8px;border:1px solid #9fb0cc}#meta b{font-size:13px;text-transform:uppercase}
 </style></head><body>
-<header><h1>Cruise Packing List</h1><div id="status"></div></header>
+<header><h1>Cruise Packing List</h1><div id="status"></div><button id="share">Share this list</button></header>
+<div id="landing" hidden><h2 style="background:none;color:#0b2a5b;font-size:20px">Pack together</h2><p>Your family gets its own private checklist, synced on every phone that opens your link.</p><button id="start">Start our family list</button><button class="alt" id="usepin">I have a household PIN</button><p id="lerr"></p></div>
 <form id="gate" hidden><p>Enter your household PIN</p><input id="pin" inputmode="numeric" autocomplete="off"><button>Open list</button><p id="err"></p></form>
-<main id="list"></main>
+<main id="top"><div id="meta" hidden><b>Our list</b><input id="title" placeholder="List name, e.g. The Smiths"><input id="names" placeholder="Who is going? e.g. Sam, Alex, Mia"><b style="display:block;margin-top:10px">I am</b><select id="me"></select></div><div id="list"></div></main>
 <script>
 const DATA=[["TRAVEL DOCUMENTS", "🛂", ["Cruise Documents", "Passport/Birth Certificates", "Cash/Credit Cards", "Wallet/Purse", "Valid Driver's License/ID", "Luggage Tags"]], ["LUGGAGE", "🧳", ["Suitcases", "Luggage Tags", "Packing Cubes", "Wet/Dry Bag", "Beach Bag"]], ["CLOTHING (x # of Days)", "👕", ["T-Shirts/Polo", "Shorts/Capris", "Swimwear/Cover Up", "Sundresses", "Light Sweater/Pull Over", "Formal Wear"]], ["SHOES", "🩴", ["Flip Flop/Sandals", "Closed Toe Water Shoes", "Formal Shoes"]], ["ACCESSORIES", "🕶️", ["Sunglasses", "Sun/baseball Hat", "Jewelry"]], ["ELECTRONICS", "📱", ["Phone", "Waterproof Phone Case", "Headphones", "Power Strip (NON SURGE)", "All Chargers", "Laptop/iPad/Kindle", "Camera/Go Pro"]], ["MEDICATION", "💊", ["Daily Medicine (x # of Days)", "Seasick Medicine", "OTC Medicine (Tylenol,Pepto, Ect.)"]], ["TOILETRIES", "🧴", ["Sunscreen/Sun Tan Lotion", "Aloe Vera Gel", "Shampoo/Conditioner/Bodywash", "Feminine Products", "Makeup", "Hair Care"]], ["EXTRAS", "🛟", ["Lanyard", "Tobacco Products", "Wine", "Soda", "Refillable Cup/Water Bottle", "Domino/Playing Cards", "Rain Poncho"]]];
 const $=id=>document.getElementById(id);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let pin="";try{pin=localStorage.getItem("chorewars_pin")||""}catch{}
-let items=read("packing_items",{}),busy=false,note="";
-const ids=DATA.flatMap((c,i)=>c[2].map((_,j)=>i+"-"+j));
-function render(){
-  ids.forEach(id=>{const b=$("c"+id);b.checked=!!items[id]?.v;b.parentNode.classList.toggle("on",b.checked)});
-  const n=ids.filter(id=>items[id]?.v).length;
-  $("status").textContent=n+" of "+ids.length+" packed"+(note?" · "+note:"");
+let pin="",code="";
+try{pin=localStorage.getItem("chorewars_pin")||"";code=localStorage.getItem("packing_family")||""}catch{}
+const m=location.hash.match(/k=([A-Za-z0-9]{12})/);
+if(m){code=m[1];try{localStorage.setItem("packing_family",code)}catch{}history.replaceState(null,"",location.pathname)}
+const authH=()=>code?{"x-family-code":code}:{"x-household-pin":pin};
+const KEY=()=>"packing_state"+(code?"_"+code:"");
+let S=read(KEY(),null)||{items:read("packing_items"+(code?"_"+code:""),{}),custom:[],meta:{t:0}};
+S.items=S.items||{};S.custom=S.custom||[];S.meta=S.meta||{t:0};
+let busy=false,note="",version=null,built="",me=(()=>{try{return localStorage.getItem("packing_me")||""}catch{return ""}})();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const live=()=>S.custom.filter(c=>!c.del);
+const allIds=()=>DATA.flatMap((c,i)=>c[2].map((_,j)=>i+"-"+j)).concat(live().map(c=>c.id));
+const names=()=>(S.meta.names||"").split(",").map(x=>x.trim()).filter(Boolean);
+function row(id,text,by,custom){return `<label data-id="${id}"><span>${esc(text)}<small>${by?"packed by "+esc(by):""}</small></span><input type="checkbox" id="c${id}">${custom?`<button type="button" class="del" data-del="${id}" aria-label="Remove">&times;</button>`:""}</label>`}
+function build(){
+  const sig=JSON.stringify(live().map(c=>[c.id,c.cat,c.name]));
+  if(sig===built)return;built=sig;
+  $("list").innerHTML=DATA.map((c,i)=>`<section><h2>${c[1]} ${c[0]}</h2>${c[2].map((t,j)=>row(i+"-"+j,t,"",false)).join("")}${live().filter(x=>x.cat===i).map(x=>row(x.id,x.name,"",true)).join("")}<div class="add"><input data-add="${i}" placeholder="Add your own item" maxlength="80"><button type="button" data-addbtn="${i}">Add</button></div></section>`).join("");
 }
-$("list").innerHTML=DATA.map((c,i)=>`<section><h2>${c[1]} ${c[0]}</h2>${c[2].map((t,j)=>`<label><span>${t}</span><input type="checkbox" id="c${i}-${j}"></label>`).join("")}</section>`).join("");
-$("list").onchange=e=>{items[e.target.id.slice(1)]={v:e.target.checked,t:Date.now()};write("packing_items",items);render();sync()};
-function merge(remote){for(const [k,r] of Object.entries(remote||{})) if(!items[k]||r.t>items[k].t) items[k]=r}
+function render(){
+  build();
+  const ids=allIds();
+  ids.forEach(id=>{const b=$("c"+id);if(!b)return;const it=S.items[id];b.checked=!!it?.v;const l=b.parentNode;l.classList.toggle("on",b.checked);l.querySelector("small").textContent=b.checked&&it.by?"packed by "+it.by:""});
+  const n=ids.filter(id=>S.items[id]?.v).length;
+  $("status").textContent=(S.meta.title?S.meta.title+" · ":"")+n+" of "+ids.length+" packed"+(note?" · "+note:"");
+  if(document.activeElement!==$("title"))$("title").value=S.meta.title||"";
+  if(document.activeElement!==$("names"))$("names").value=S.meta.names||"";
+  const nm=names();$("me").innerHTML='<option value="">(not set)</option>'+nm.map(x=>`<option${x===me?" selected":""}>${esc(x)}</option>`).join("");
+}
+function save(){write(KEY(),S);render();sync()}
+$("list").onchange=e=>{if(e.target.type!=="checkbox")return;S.items[e.target.id.slice(1)]={v:e.target.checked,t:Date.now(),by:e.target.checked?me:""};save()};
+$("list").onclick=e=>{
+  const d=e.target.dataset;
+  if(d.del){const c=S.custom.find(x=>x.id===d.del);if(c){c.del=true;c.t=Date.now();save()}}
+  if(d.addbtn!==undefined){const inp=document.querySelector(`[data-add="${d.addbtn}"]`);addItem(+d.addbtn,inp)}
+};
+$("list").onkeydown=e=>{if(e.key==="Enter"&&e.target.dataset.add!==undefined){e.preventDefault();addItem(+e.target.dataset.add,e.target)}};
+function addItem(cat,inp){const name=inp.value.trim();if(!name)return;S.custom.push({id:"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat,name,t:Date.now()});inp.value="";save()}
+const metaSave=()=>{S.meta={...S.meta,title:$("title").value.trim(),names:$("names").value,t:Date.now()};write(KEY(),S);sync();render()};
+$("title").onchange=metaSave;$("names").onchange=metaSave;
+$("me").onchange=()=>{me=$("me").value;try{localStorage.setItem("packing_me",me)}catch{}};
+function merge(r){
+  if(!r)return;
+  for(const [k,v] of Object.entries(r.items||r.state?.items||{})) if(!S.items[k]||v.t>S.items[k].t) S.items[k]=v;
+  for(const c of r.custom||[]){const l=S.custom.find(x=>x.id===c.id);if(!l)S.custom.push(c);else if(c.t>l.t)Object.assign(l,c)}
+  if(r.meta&&(r.meta.t||0)>(S.meta.t||0))S.meta=r.meta;
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function sync(){
-  if(!pin||busy)return; busy=true;
+  if(!(pin||code)||busy)return;busy=true;
   try{
-    const h={"x-household-pin":pin};
+    const h=authH();
     let res=await fetch("/api/state",{headers:h});
-    if(res.status===401){showGate("That PIN did not work.");return}
+    if(res.status===401||res.status===404){if(code){forgetFamily();return}showGate("That PIN did not work.");return}
     if(!res.ok)throw 0;
-    let {state,version}=await res.json();
-    merge(state?.items);
-    const differs=ids.some(id=>(items[id]?.t||0)>(state?.items?.[id]?.t||0));
-    if(differs){
-      res=await fetch("/api/state",{method:"POST",headers:{...h,"content-type":"application/json"},body:JSON.stringify({state:{items},version})});
-      if(res.status===409){merge((await res.json()).state?.items)}else if(!res.ok)throw 0;
+    let st=await res.json();version=st.version;
+    const remote=st.state||{};merge(remote);
+    if(!same({i:S.items,c:S.custom,m:S.meta},{i:remote.items||{},c:remote.custom||[],m:remote.meta||{t:0}})){
+      res=await fetch("/api/state",{method:"POST",headers:{...h,"content-type":"application/json"},body:JSON.stringify({state:S,version})});
+      if(res.status===409){const c=await res.json();merge(c.state);version=c.version;busy=false;return sync()}
+      if(!res.ok)throw 0;version=(await res.json()).version;
     }
-    note="synced";write("packing_items",items);
+    note="synced";write(KEY(),S);
   }catch{note="offline, saved on this phone"}
   finally{busy=false;render()}
 }
+function forgetFamily(){try{localStorage.removeItem("packing_family")}catch{}code="";$("top").hidden=true;$("landing").hidden=false;$("lerr").textContent="That family link was not found."}
+function showLanding(){$("landing").hidden=false;$("top").hidden=true}
+$("start").onclick=async()=>{$("start").disabled=true;try{const r=await fetch("/api/family",{method:"POST"});if(!r.ok)throw 0;code=(await r.json()).code;localStorage.setItem("packing_family",code);location.reload()}catch{$("lerr").textContent="Could not start a list. Check your connection.";$("start").disabled=false}};
+$("usepin").onclick=()=>{$("landing").hidden=true;showGate()};
+$("share").onclick=async()=>{const u=location.origin+"/#k="+code;if(navigator.share){try{await navigator.share({title:"Cruise packing list",text:"Our family packing list:",url:u});return}catch{}}try{await navigator.clipboard.writeText(u);alert("Link copied. Send it to your family.")}catch{prompt("Copy this link",u)}};
+function showGate(msg){$("gate").hidden=false;$("top").hidden=true;$("err").textContent=msg||""}
+$("gate").onsubmit=e=>{e.preventDefault();pin=$("pin").value.trim();if(!pin)return;try{localStorage.setItem("chorewars_pin",pin)}catch{}$("gate").hidden=true;$("top").hidden=false;sync()};
+if(code)document.body.classList.add("fam");
+$("meta").hidden=false;
+if(code||pin){$("landing").hidden=true;render();sync()}else{showLanding()}
+setInterval(sync,10000);addEventListener("online",sync);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
+("usepin").onclick=()=>{$("landing").hidden=true;showGate()};
+$("share").onclick=async()=>{const u=location.origin+"/#k="+code;if(navigator.share){try{await navigator.share({title:"Cruise packing list",text:"Our family packing list:",url:u});return}catch{}}try{await navigator.clipboard.writeText(u);alert("Link copied. Send it to your family.")}catch{prompt("Copy this link",u)}};
 function showGate(msg){$("gate").hidden=false;$("list").hidden=true;$("err").textContent=msg||""}
 $("gate").onsubmit=e=>{e.preventDefault();pin=$("pin").value.trim();if(!pin)return;try{localStorage.setItem("chorewars_pin",pin)}catch{}$("gate").hidden=true;$("list").hidden=false;sync()};
-render(); if(pin)sync(); else showGate();
+if(code)document.body.classList.add("fam");render();if(code||pin){$("landing").hidden=true;sync()}else{$("list").hidden=true;showLanding()}
 setInterval(sync,10000); addEventListener("online",sync);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
 </script></body></html>
