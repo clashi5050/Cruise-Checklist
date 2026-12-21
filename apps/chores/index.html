@@ -46,6 +46,16 @@ details.card summary{font-weight:700;font-size:15px}.chips{display:flex;flex-wra
 .mrow button.cur{border-color:#0b2a5b;background:#eef3fa;font-weight:700}.mrow button.fg{flex:none;width:46px;text-align:center;color:#c8102e;font-size:22px}
 #lists .act{display:block;width:100%;font-size:17px;padding:13px;margin-top:8px;border-radius:10px;border:0;background:#c8102e;color:#fff;font-weight:700}
 #lists .act.alt{background:#0b2a5b}#lists .close{background:none;color:#5b6b85;text-decoration:underline;font-weight:400}
+#who{position:fixed;inset:0;background:rgba(11,42,91,.82);z-index:9;display:flex;align-items:center;justify-content:center;padding:18px}
+#who .box{background:#fff;border-radius:16px;max-width:380px;width:100%;padding:18px}#who h3{margin:0 0 12px;font-size:20px}
+#who .act{display:block;width:100%;font-size:19px;padding:14px;margin-top:8px;border-radius:10px;border:0;background:#0b2a5b;color:#fff;font-weight:700}#who .close{background:none;color:#5b6b85;text-decoration:underline;font-weight:400;font-size:16px}
+.r{position:relative;overflow:hidden;border-top:1px solid #e1e7f0}.rb{position:absolute;inset:0;background:#c8102e;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-weight:700}
+.r label{position:relative;background:#fff;border-top:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}.r.go .rb{background:#8f0a22}
+label small{display:block;color:#5b6b85;font-size:13px;min-height:0}label small:empty{display:none}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:#0b2a5b;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:8;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#toast span{flex:1}#toast button{border:0;border-radius:8px;background:#fff;color:#0b2a5b;font-weight:700;font-size:16px;padding:8px 14px}
+#removed .rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #e1e7f0}#removed button{border:0;border-radius:8px;background:#0b2a5b;color:#fff;padding:8px 12px;font-size:15px}
+.me{font-size:14px;margin-top:8px}.me button{background:none!important;color:#0b2a5b!important;text-decoration:underline;padding:0 4px!important;font-size:14px!important}
 </style></head><body>
 <header style="position:sticky"><button id="menu">Lists</button><button id="help" aria-label="Show the tutorial">?</button><h1>Cruise Packing List</h1><div id="status"></div><button id="share">Share this list</button></header>
 <div id="landing" hidden><h2 style="background:none;color:#0b2a5b;font-size:20px">Pack together</h2><p>Your family gets its own private checklist, synced on every phone that opens your link.</p><button id="start">Start our family list</button><button class="alt" id="usepin">I have a household PIN</button><p id="lerr"></p></div>
@@ -55,7 +65,7 @@ details.card summary{font-weight:700;font-size:15px}.chips{display:flex;flex-wra
  <div id="people" hidden>
   <div id="tabs"></div>
   <div id="pbar"><button id="addtab" class="alt">+ Add person</button><button id="ren" class="alt">Rename</button><button id="rem" class="alt">Remove</button></div>
-  <div class="card" id="titlecard"><b>List name</b> <input id="title" placeholder="e.g. The Smiths" maxlength="40"></div>
+  <div class="card" id="titlecard"><b>List name</b> <input id="title" placeholder="e.g. The Smiths" maxlength="40"><div class="me" id="meline"></div></div>
   <details class="card" id="sugg"><summary>Suggested extras (tap to add)</summary><div class="chips" id="chips"></div></details>
   <div id="list"></div>
  </div>
@@ -65,13 +75,16 @@ details.card summary{font-weight:700;font-size:15px}.chips{display:flex;flex-wra
 <button class="act alt" id="joinlist">Join a list with a link or code</button>
 <button class="act alt" id="pinlist">Use a household PIN</button>
 <button class="act close" id="lclose">Close</button></div></div>
+<div id="who" hidden><div class="box"><h3>Who is checking items on this phone?</h3><div id="wlist"></div><button class="act close" id="wclose">Cancel</button></div></div>
+<div id="toast" hidden><span id="tmsg"></span><button id="tundo">Undo</button></div>
 <div id="tut" hidden><div class="box"><div class="em" id="tem"></div><h3 id="tt"></h3><p id="tp"></p><div class="dots" id="tdots"></div><div class="row"><button class="alt" id="tback">Back</button><button id="tnext">Next</button></div><button class="skip" id="tskip">Skip tutorial</button></div></div>
 <script>
 const DATA=[["TRAVEL DOCUMENTS", "🛂", ["Cruise Documents", "Passport/Birth Certificates", "Cash/Credit Cards", "Wallet/Purse", "Valid Driver's License/ID", "Luggage Tags"]], ["LUGGAGE", "🧳", ["Suitcases", "Luggage Tags", "Packing Cubes", "Wet/Dry Bag", "Beach Bag"]], ["CLOTHING (x # of Days)", "👕", ["T-Shirts/Polo", "Shorts/Capris", "Swimwear/Cover Up", "Sundresses", "Light Sweater/Pull Over", "Formal Wear"]], ["SHOES", "🩴", ["Flip Flop/Sandals", "Closed Toe Water Shoes", "Formal Shoes"]], ["ACCESSORIES", "🕶️", ["Sunglasses", "Sun/baseball Hat", "Jewelry"]], ["ELECTRONICS", "📱", ["Phone", "Waterproof Phone Case", "Headphones", "Power Strip (NON SURGE)", "All Chargers", "Laptop/iPad/Kindle", "Camera/Go Pro"]], ["MEDICATION", "💊", ["Daily Medicine (x # of Days)", "Seasick Medicine", "OTC Medicine (Tylenol,Pepto, Ect.)"]], ["TOILETRIES", "🧴", ["Sunscreen/Sun Tan Lotion", "Aloe Vera Gel", "Shampoo/Conditioner/Bodywash", "Feminine Products", "Makeup", "Hair Care"]], ["EXTRAS", "🛟", ["Lanyard", "Tobacco Products", "Wine", "Soda", "Refillable Cup/Water Bottle", "Domino/Playing Cards", "Rain Poncho"]]];
 const SUGG=[[0,"Health insurance cards"],[0,"Travel insurance details"],[0,"Small bills for tips"],[1,"Magnetic hooks (cabin walls)"],[5,"Portable power bank"],[6,"Motion sickness bands"],[6,"Copies of prescriptions"],[7,"Hand sanitizer"],[7,"Bug spray"],[8,"Snacks for the trip"],[8,"Swim vest (kids)"],[8,"Zip bags for wet clothes"]];
 const STEPS=[["👋","Welcome!","This is your family's packing list. It takes one minute to learn. You can skip this at any time."],
 ["👨‍👩‍👧","Add everyone going","Type each person's first name and tap Add. Every person gets their own checklist."],
-["✅","Tick things off","Tap a name at the top to see that person's list. Tap the box next to an item when it is packed."],
+["✅","Tick things off","Tap a name at the top to see that person's list. Tap the box next to an item when it is packed. It will show who checked it."],
+["👈","Swipe to remove","Don't need an item? Swipe it to the left to remove it. Removed by mistake? Tap Undo, or open Removed items at the bottom of the list."],
 ["✏️","Forgot something?","At the bottom of each group there is a box that says Add your own item. Type it and tap Add. You can also tap Suggested extras for ideas."],
 ["📲","Share with family","Tap Share this list and text the link. Everyone who opens it sees the same ticks, right away."]];
 const $=id=>document.getElementById(id);
@@ -89,27 +102,32 @@ const authH=()=>code?{"x-family-code":code}:{"x-household-pin":pin};
 const KEY=()=>"packing_state"+(code?"_"+code:"");
 let S=read(KEY(),null)||{items:read("packing_items"+(code?"_"+code:""),{}),custom:[],people:[],meta:{t:0}};
 S.items=S.items||{};S.custom=S.custom||[];S.people=S.people||[];S.meta=S.meta||{t:0};
-let busy=false,note="",version=null,built="",cur=lsGet("packing_cur");
+let me=lsGet("packing_me"),pending=null,busy=false,note="",version=null,built="",cur=lsGet("packing_cur");
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const people=()=>S.people.filter(p=>!p.del);
 const curP=()=>people().find(p=>p.id===cur)||people()[0];
+const K=(pid,id)=>pid+":"+id;
 const baseIds=()=>DATA.flatMap((c,i)=>c[2].map((_,j)=>i+"-"+j));
 const customOf=pid=>S.custom.filter(c=>c.pid===pid&&!c.del);
-const idsFor=pid=>baseIds().concat(customOf(pid).map(c=>c.id));
-const K=(pid,id)=>pid+":"+id;
+const isRemoved=(pid,id)=>!!S.items[K(pid,id)]?.x;
+const idsFor=pid=>baseIds().filter(i=>!isRemoved(pid,i)).concat(customOf(pid).map(c=>c.id));
 const count=pid=>{const ids=idsFor(pid);return[ids.filter(i=>S.items[K(pid,i)]?.v).length,ids.length]};
 function norm(){ // older lists had one shared checklist: hand it to the first person
   const f=people()[0];if(!f)return;
   for(const k of Object.keys(S.items)){if(!k.includes(":")){const v=S.items[k];delete S.items[k];const nk=K(f.id,k);if(!S.items[nk]||v.t>S.items[nk].t)S.items[nk]=v}}
   S.custom.forEach(c=>{if(!c.pid)c.pid=f.id});
 }
-function row(id,text,custom){return `<label><span>${esc(text)}</span><input type="checkbox" data-id="${id}">${custom?`<button type="button" class="del" data-del="${id}" aria-label="Remove">&times;</button>`:""}</label>`}
+const nameOf=id=>{const c=S.custom.find(x=>x.id===id);if(c)return c.name;const[i,j]=id.split("-");return DATA[i]?.[2][j]||id};
+function row(id,text){return `<div class="r" data-row="${id}"><div class="rb">Remove</div><label><span>${esc(text)}<small></small></span><input type="checkbox" data-id="${id}"></label></div>`}
 function build(p){
-  const sig=JSON.stringify([p.id,customOf(p.id).map(c=>[c.id,c.cat,c.name])]);
+  const rb=baseIds().filter(i=>isRemoved(p.id,i)),rc=S.custom.filter(c=>c.pid===p.id&&c.del);
+  const sig=JSON.stringify([p.id,customOf(p.id).map(c=>[c.id,c.cat,c.name]),rb,rc.map(c=>c.id)]);
   if(sig===built)return;built=sig;
   const cu=customOf(p.id);
-  $("list").innerHTML=DATA.map((c,i)=>`<section><h2>${c[1]} ${esc(c[0])}</h2>${c[2].map((t,j)=>row(i+"-"+j,t,false)).join("")}${cu.filter(x=>x.cat===i).map(x=>row(x.id,x.name,true)).join("")}<div class="add"><input data-add="${i}" placeholder="Add your own item" maxlength="80"><button type="button" data-addbtn="${i}">Add</button></div></section>`).join("");
+  const removed=rb.concat(rc.map(c=>c.id));
+  $("list").innerHTML=DATA.map((c,i)=>`<section><h2>${c[1]} ${esc(c[0])}</h2>${c[2].map((t,j)=>i+"-"+j).filter(id=>!rb.includes(id)).map(id=>row(id,nameOf(id))).join("")}${cu.filter(x=>x.cat===i).map(x=>row(x.id,x.name)).join("")}<div class="add"><input data-add="${i}" placeholder="Add your own item" maxlength="80"><button type="button" data-addbtn="${i}">Add</button></div></section>`).join("")
+   +(removed.length?`<details class="card" id="removed"><summary>Removed items (${removed.length})</summary>${removed.map(id=>`<div class="rrow"><span>${esc(nameOf(id))}</span><button type="button" data-rs="${id}">Restore</button></div>`).join("")}</details>`:"");
   $("chips").innerHTML=SUGG.filter(s=>!cu.some(c=>c.name===s[1])).map(s=>`<button type="button" class="chip" data-sc="${s[0]}" data-sn="${esc(s[1])}">+ ${esc(s[1])}</button>`).join("")||"<span>All added.</span>";
 }
 function render(){
@@ -119,16 +137,39 @@ function render(){
   const p=curP();cur=p.id;lsSet("packing_cur",cur);
   $("tabs").innerHTML=ps.map(x=>{const[n,t]=count(x.id);return `<button type="button" class="tab${x.id===cur?" sel":""}" data-tab="${x.id}">${esc(x.name)}<small>${n}/${t}</small></button>`}).join("");
   build(p);
-  document.querySelectorAll("#list input[type=checkbox]").forEach(b=>{const on=!!S.items[K(cur,b.dataset.id)]?.v;b.checked=on;b.parentNode.classList.toggle("on",on)});
+  document.querySelectorAll("#list input[type=checkbox]").forEach(b=>{const it=S.items[K(cur,b.dataset.id)],on=!!it?.v;b.checked=on;b.parentNode.classList.toggle("on",on);b.parentNode.querySelector("small").textContent=on&&it.by?"checked by "+it.by:""});
+  $("meline").innerHTML=me?`Checking as <b>${esc(me)}</b> <button type="button" id="chgme">change</button>`:`<button type="button" id="chgme">Set who is using this phone</button>`;
   const[n,t]=count(cur);
   $("status").textContent=(S.meta.title?S.meta.title+" · ":"")+p.name+": "+n+" of "+t+" packed"+(note?" · "+note:"");
   if(document.activeElement!==$("title"))$("title").value=S.meta.title||"";
 }
 function save(){write(KEY(),S);render();sync()}
 $("tabs").onclick=e=>{const id=e.target.closest("[data-tab]")?.dataset.tab;if(id){cur=id;lsSet("packing_cur",id);built="";render();scrollTo(0,0)}};
-$("list").onchange=e=>{if(e.target.type!=="checkbox")return;S.items[K(cur,e.target.dataset.id)]={v:e.target.checked,t:Date.now()};save()};
+function doTick(id,on){const k=K(cur,id);S.items[k]={...(S.items[k]||{}),v:on,t:Date.now(),by:on?me:""};save()}
+$("list").onchange=e=>{if(e.target.type!=="checkbox")return;const id=e.target.dataset.id,on=e.target.checked;if(on&&!me){e.target.checked=false;pending=id;openWho();return}doTick(id,on)};
+function openWho(){$("wlist").innerHTML=people().map(p=>`<button type="button" class="act" data-me="${esc(p.name)}">${esc(p.name)}</button>`).join("");$("who").hidden=false}
+$("wlist").onclick=e=>{const n=e.target.dataset.me;if(!n)return;me=n;lsSet("packing_me",n);$("who").hidden=true;if(pending){const id=pending;pending=null;doTick(id,true)}else render()};
+$("wclose").onclick=()=>{pending=null;$("who").hidden=true};
+$("meline").onclick=e=>{if(e.target.id==="chgme")openWho()};
+let tt=null;
+function toastUndo(name,fn){$("tmsg").textContent="Removed "+name;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,8000);$("tundo").onclick=()=>{$("toast").hidden=true;fn()}}
+function removeItem(id){const name=nameOf(id),c=S.custom.find(x=>x.id===id&&x.pid===cur);
+  if(c){c.del=true;c.t=Date.now()}else{const k=K(cur,id);S.items[k]={...(S.items[k]||{}),x:true,t:Date.now()}}
+  save();toastUndo(name,()=>restoreItem(id))}
+function restoreItem(id){const c=S.custom.find(x=>x.id===id&&x.pid===cur);
+  if(c){c.del=false;c.t=Date.now()}else{const k=K(cur,id);S.items[k]={...(S.items[k]||{}),x:false,t:Date.now()}}save()}
+// swipe left to remove
+let sw=null,swiped=false;
+$("list").addEventListener("pointerdown",e=>{const r=e.target.closest(".r");if(r)sw={r,x:e.clientX,y:e.clientY,dx:0,on:false}});
+addEventListener("pointermove",e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.on){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5){sw.on=true;sw.r.querySelector("label").style.transition="none"}else if(Math.abs(dy)>12){sw=null;return}else return}
+  sw.dx=Math.min(0,dx);sw.r.querySelector("label").style.transform=`translateX(${sw.dx}px)`;sw.r.classList.toggle("go",sw.dx<-90)});
+function endSwipe(cancel){if(!sw)return;const{r,dx,on}=sw;sw=null;const l=r.querySelector("label");l.style.transition="";l.style.transform="";r.classList.remove("go");
+  if(on){swiped=true;setTimeout(()=>swiped=false,80);if(!cancel&&dx<-90)removeItem(r.dataset.row)}}
+addEventListener("pointerup",()=>endSwipe(false));addEventListener("pointercancel",()=>endSwipe(true));
+$("list").addEventListener("click",e=>{if(swiped){e.preventDefault();e.stopPropagation()}},true);
 $("list").onclick=e=>{const d=e.target.dataset;
-  if(d.del){const c=S.custom.find(x=>x.id===d.del);if(c){c.del=true;c.t=Date.now();save()}}
+  if(d.rs)restoreItem(d.rs);
   if(d.addbtn!==undefined)addItem(+d.addbtn,document.querySelector(`[data-add="${d.addbtn}"]`))};
 $("list").onkeydown=e=>{if(e.key==="Enter"&&e.target.dataset.add!==undefined){e.preventDefault();addItem(+e.target.dataset.add,e.target)}};
 function addItem(cat,inp){const name=inp.value.trim();if(!name)return;S.custom.push({id:"x"+rid(),pid:cur,cat,name,t:Date.now()});inp.value="";save()}
