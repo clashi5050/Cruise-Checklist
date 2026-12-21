@@ -5,7 +5,7 @@ const { TableClient } = require("@azure/data-tables");
 // Star Squad's single localStorage blob, just moved server-side so both
 // phones can read/write it.
 const PARTITION_KEY = "chorewars";
-const ROW_KEY = "state";
+const ROW_KEY = "packing"; // separate row, so the chore data stays untouched
 
 let client;
 function getTableClient() {
