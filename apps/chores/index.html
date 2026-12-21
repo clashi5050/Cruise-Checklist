@@ -38,8 +38,16 @@ details.card summary{font-weight:700;font-size:15px}.chips{display:flex;flex-wra
 #tut .dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px}#tut .dots i{width:9px;height:9px;border-radius:50%;background:#c9d3e3}#tut .dots i.on{background:#c8102e}
 #tut .row{display:flex;gap:8px}#tut button{flex:1;font-size:18px;padding:13px;border-radius:10px;border:0;background:#c8102e;color:#fff;font-weight:700}
 #tut button.alt{background:#eef3fa;color:#0b2a5b}#tut .skip{display:block;width:100%;margin-top:12px;background:none;color:#5b6b85;font-weight:400;text-decoration:underline;font-size:16px}
+#menu{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));border:2px solid #fff;background:none;color:#fff;border-radius:16px;height:32px;padding:0 12px;font-size:14px;font-weight:700}
+#lists{position:fixed;inset:0;background:rgba(11,42,91,.82);z-index:9;display:flex;align-items:center;justify-content:center;padding:18px}
+#lists .box{background:#fff;border-radius:16px;max-width:380px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+#lists h3{margin:0 0 10px;font-size:20px}.mrow{display:flex;gap:6px;margin-bottom:8px}
+.mrow button{border:2px solid #9fb0cc;background:#fff;color:#0b2a5b;border-radius:10px;font-size:17px;padding:12px;text-align:left;flex:1}
+.mrow button.cur{border-color:#0b2a5b;background:#eef3fa;font-weight:700}.mrow button.fg{flex:none;width:46px;text-align:center;color:#c8102e;font-size:22px}
+#lists .act{display:block;width:100%;font-size:17px;padding:13px;margin-top:8px;border-radius:10px;border:0;background:#c8102e;color:#fff;font-weight:700}
+#lists .act.alt{background:#0b2a5b}#lists .close{background:none;color:#5b6b85;text-decoration:underline;font-weight:400}
 </style></head><body>
-<header style="position:sticky"><button id="help" aria-label="Show the tutorial">?</button><h1>Cruise Packing List</h1><div id="status"></div><button id="share">Share this list</button></header>
+<header style="position:sticky"><button id="menu">Lists</button><button id="help" aria-label="Show the tutorial">?</button><h1>Cruise Packing List</h1><div id="status"></div><button id="share">Share this list</button></header>
 <div id="landing" hidden><h2 style="background:none;color:#0b2a5b;font-size:20px">Pack together</h2><p>Your family gets its own private checklist, synced on every phone that opens your link.</p><button id="start">Start our family list</button><button class="alt" id="usepin">I have a household PIN</button><p id="lerr"></p></div>
 <form id="gate" hidden><p>Enter your household PIN</p><input id="pin" inputmode="numeric" autocomplete="off"><button>Open list</button><p id="err"></p></form>
 <main id="top">
@@ -52,6 +60,11 @@ details.card summary{font-weight:700;font-size:15px}.chips{display:flex;flex-wra
   <div id="list"></div>
  </div>
 </main>
+<div id="lists" hidden><div class="box"><h3>My lists</h3><div id="mlist"></div>
+<button class="act" id="newlist">Start a new family list</button>
+<button class="act alt" id="joinlist">Join a list with a link or code</button>
+<button class="act alt" id="pinlist">Use a household PIN</button>
+<button class="act close" id="lclose">Close</button></div></div>
 <div id="tut" hidden><div class="box"><div class="em" id="tem"></div><h3 id="tt"></h3><p id="tp"></p><div class="dots" id="tdots"></div><div class="row"><button class="alt" id="tback">Back</button><button id="tnext">Next</button></div><button class="skip" id="tskip">Skip tutorial</button></div></div>
 <script>
 const DATA=[["TRAVEL DOCUMENTS", "🛂", ["Cruise Documents", "Passport/Birth Certificates", "Cash/Credit Cards", "Wallet/Purse", "Valid Driver's License/ID", "Luggage Tags"]], ["LUGGAGE", "🧳", ["Suitcases", "Luggage Tags", "Packing Cubes", "Wet/Dry Bag", "Beach Bag"]], ["CLOTHING (x # of Days)", "👕", ["T-Shirts/Polo", "Shorts/Capris", "Swimwear/Cover Up", "Sundresses", "Light Sweater/Pull Over", "Formal Wear"]], ["SHOES", "🩴", ["Flip Flop/Sandals", "Closed Toe Water Shoes", "Formal Shoes"]], ["ACCESSORIES", "🕶️", ["Sunglasses", "Sun/baseball Hat", "Jewelry"]], ["ELECTRONICS", "📱", ["Phone", "Waterproof Phone Case", "Headphones", "Power Strip (NON SURGE)", "All Chargers", "Laptop/iPad/Kindle", "Camera/Go Pro"]], ["MEDICATION", "💊", ["Daily Medicine (x # of Days)", "Seasick Medicine", "OTC Medicine (Tylenol,Pepto, Ect.)"]], ["TOILETRIES", "🧴", ["Sunscreen/Sun Tan Lotion", "Aloe Vera Gel", "Shampoo/Conditioner/Bodywash", "Feminine Products", "Makeup", "Hair Care"]], ["EXTRAS", "🛟", ["Lanyard", "Tobacco Products", "Wine", "Soda", "Refillable Cup/Water Bottle", "Domino/Playing Cards", "Rain Poncho"]]];
@@ -69,6 +82,9 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let pin=lsGet("chorewars_pin"),code=lsGet("packing_family");
 const mm=location.hash.match(/k=([A-Za-z0-9]{12})/);
 if(mm){code=mm[1];lsSet("packing_family",code);history.replaceState(null,"",location.pathname)}
+let saved=read("packing_lists",[]);
+const addSaved=k=>{if(!saved.includes(k)){saved.push(k);write("packing_lists",saved)}};
+if(code)addSaved(code);if(pin)addSaved("pin");
 const authH=()=>code?{"x-family-code":code}:{"x-household-pin":pin};
 const KEY=()=>"packing_state"+(code?"_"+code:"");
 let S=read(KEY(),null)||{items:read("packing_items"+(code?"_"+code:""),{}),custom:[],people:[],meta:{t:0}};
@@ -153,11 +169,31 @@ async function sync(){
   finally{busy=false;render()}
 }
 function forgetFamily(){lsSet("packing_family","");code="";$("top").hidden=true;$("landing").hidden=false;$("lerr").textContent="That family link was not found."}
-$("start").onclick=async()=>{$("start").disabled=true;try{const r=await fetch("/api/family",{method:"POST"});if(!r.ok)throw 0;code=(await r.json()).code;lsSet("packing_family",code);location.reload()}catch{$("lerr").textContent="Could not start a list. Check your connection.";$("start").disabled=false}};
+$("start").onclick=async()=>{$("start").disabled=true;try{const r=await fetch("/api/family",{method:"POST"});if(!r.ok)throw 0;code=(await r.json()).code;addSaved(code);lsSet("packing_family",code);location.reload()}catch{$("lerr").textContent="Could not start a list. Check your connection.";$("start").disabled=false}};
 $("usepin").onclick=()=>{$("landing").hidden=true;showGate()};
 $("share").onclick=async()=>{const u=location.origin+"/#k="+code;if(navigator.share){try{await navigator.share({title:"Cruise packing list",text:"Our family packing list:",url:u});return}catch{}}try{await navigator.clipboard.writeText(u);alert("Link copied. Send it to your family.")}catch{prompt("Copy this link",u)}};
 function showGate(msg){$("gate").hidden=false;$("top").hidden=true;$("err").textContent=msg||""}
-$("gate").onsubmit=e=>{e.preventDefault();pin=$("pin").value.trim();if(!pin)return;lsSet("chorewars_pin",pin);$("gate").hidden=true;$("top").hidden=false;sync()};
+$("gate").onsubmit=e=>{e.preventDefault();pin=$("pin").value.trim();if(!pin)return;lsSet("chorewars_pin",pin);addSaved("pin");$("gate").hidden=true;$("top").hidden=false;sync()};
+// Lists menu
+const isCur=k=>k==="pin"?!code:k===code;
+const labelOf=k=>{const t=read(k==="pin"?"packing_state":"packing_state_"+k,null)?.meta?.title;return t||(k==="pin"?"Household list (PIN)":"Family list "+k.slice(0,3)+"...")};
+function switchTo(k){lsSet("packing_family",k==="pin"?"":k);lsSet("packing_cur","");location.reload()}
+function menu(){$("mlist").innerHTML=saved.map(k=>`<div class="mrow"><button data-sw="${k}" class="${isCur(k)?"cur":""}">${esc(labelOf(k))}${isCur(k)?" (open)":""}</button><button class="fg" data-fg="${k}" aria-label="Remove from this phone">&times;</button></div>`).join("")||"<p>No lists on this phone yet.</p>";$("lists").hidden=false}
+$("menu").onclick=menu;$("lclose").onclick=()=>{$("lists").hidden=true};
+$("mlist").onclick=e=>{const d=e.target.dataset;
+  if(d.sw)switchTo(d.sw);
+  if(d.fg&&confirm("Remove this list from this phone? The list itself is not deleted, and you can open it again with its link.")){
+    saved=saved.filter(x=>x!==d.fg);write("packing_lists",saved);
+    if(d.fg==="pin")lsSet("chorewars_pin","");
+    if(isCur(d.fg)){switchTo(saved[0]||"")}else menu()}};
+async function createFamily(){try{const r=await fetch("/api/family",{method:"POST"});if(!r.ok)throw 0;return (await r.json()).code}catch{alert("Could not start a list. Check your connection.");return null}}
+$("newlist").onclick=async()=>{const c=await createFamily();if(c){addSaved(c);switchTo(c)}};
+async function check(h){try{return (await fetch("/api/state",{headers:h})).ok}catch{return null}}
+$("joinlist").onclick=async()=>{const v=(prompt("Paste the family link or the 12-letter code:")||"").trim();if(!v)return;
+  const m=v.match(/k=([A-Za-z0-9]{12})/)||v.match(/^([A-Za-z0-9]{12})$/);if(!m){alert("That does not look like a family link or code.");return}
+  const ok=await check({"x-family-code":m[1]});if(ok===null)alert("No connection. Try again online.");else if(!ok)alert("No list found for that code.");else{addSaved(m[1]);switchTo(m[1])}};
+$("pinlist").onclick=async()=>{const v=(prompt("Household PIN:")||"").trim();if(!v)return;
+  const ok=await check({"x-household-pin":v});if(ok===null)alert("No connection. Try again online.");else if(!ok)alert("That PIN did not work.");else{lsSet("chorewars_pin",v);addSaved("pin");switchTo("pin")}};
 // Tutorial
 let step=0;
 function tut(){const s=STEPS[step];$("tem").textContent=s[0];$("tt").textContent=s[1];$("tp").textContent=s[2];
