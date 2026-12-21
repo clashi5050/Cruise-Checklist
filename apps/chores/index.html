@@ -20,64 +20,120 @@ label span{flex:1}
 #gate input,#gate button,#landing button,#landing .share{display:block;width:100%;font-size:20px;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #9fb0cc;text-align:center}
 #landing button,#landing .share,#gate button{background:#c8102e;color:#fff;border:0;font-weight:700}
 #landing{text-align:center;max-width:340px;margin:40px auto;padding:0 16px}#landing button,#landing .share{width:100%;font-size:19px;padding:14px;margin-top:12px;border-radius:10px;border:0;font-weight:700;background:#c8102e;color:#fff}#landing .alt{background:none;color:#0b2a5b;text-decoration:underline;font-weight:400;font-size:15px}#share{display:none;background:#0b2a5b;color:#fff;border:0;border-radius:8px;padding:6px 12px;margin-top:6px;font-size:13px}.fam #share{display:inline-block}label small{display:block;color:#7b879b;font-size:12px}.add{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e1e7f0;background:#f6f9fd}.add input{flex:1;min-width:0;font-size:16px;padding:9px;border-radius:8px;border:1px solid #9fb0cc}.add button,.del{border:0;border-radius:8px;background:#0b2a5b;color:#fff;font-size:15px;padding:0 14px}.del{background:none;color:#c8102e;font-size:20px;padding:0 6px}#meta{background:#fff;border:1px solid #c9d3e3;border-radius:12px;padding:12px;margin-bottom:12px}#meta input,#meta select{width:100%;font-size:16px;padding:9px;margin-top:6px;border-radius:8px;border:1px solid #9fb0cc}#meta b{font-size:13px;text-transform:uppercase}
+
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+.tab{flex:none;border:2px solid #0b2a5b;background:#fff;color:#0b2a5b;border-radius:999px;padding:8px 14px;font-size:16px;font-weight:700}
+.tab small{font-weight:400;margin-left:6px}.tab.sel{background:#0b2a5b;color:#fff}
+#pbar{display:flex;gap:8px;margin-bottom:12px}#pbar button,.card button{border:0;border-radius:8px;background:#0b2a5b;color:#fff;font-size:15px;padding:9px 12px}
+#pbar button.alt{background:#fff;color:#0b2a5b;border:1px solid #9fb0cc}
+.card{background:#fff;border:1px solid #c9d3e3;border-radius:12px;padding:14px;margin-bottom:12px}
+.card input{width:100%;font-size:18px;padding:11px;margin:8px 0;border-radius:8px;border:1px solid #9fb0cc}
+.card button.big{width:100%;font-size:18px;padding:13px;background:#c8102e}
+details.card summary{font-weight:700;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#eef3fa!important;color:#0b2a5b!important;border:1px solid #9fb0cc!important;border-radius:999px!important}
+#help{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));border:2px solid #fff;background:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:17px;font-weight:700}
+#tut{position:fixed;inset:0;background:rgba(11,42,91,.82);z-index:10;display:flex;align-items:center;justify-content:center;padding:18px}
+#tut .box{background:#fff;border-radius:16px;max-width:380px;width:100%;padding:22px;text-align:center}
+#tut .em{font-size:52px}#tut h3{margin:6px 0;font-size:22px}#tut p{font-size:18px;line-height:1.4;margin:8px 0 16px}
+#tut .dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px}#tut .dots i{width:9px;height:9px;border-radius:50%;background:#c9d3e3}#tut .dots i.on{background:#c8102e}
+#tut .row{display:flex;gap:8px}#tut button{flex:1;font-size:18px;padding:13px;border-radius:10px;border:0;background:#c8102e;color:#fff;font-weight:700}
+#tut button.alt{background:#eef3fa;color:#0b2a5b}#tut .skip{display:block;width:100%;margin-top:12px;background:none;color:#5b6b85;font-weight:400;text-decoration:underline;font-size:16px}
 </style></head><body>
-<header><h1>Cruise Packing List</h1><div id="status"></div><button id="share">Share this list</button></header>
+<header style="position:sticky"><button id="help" aria-label="Show the tutorial">?</button><h1>Cruise Packing List</h1><div id="status"></div><button id="share">Share this list</button></header>
 <div id="landing" hidden><h2 style="background:none;color:#0b2a5b;font-size:20px">Pack together</h2><p>Your family gets its own private checklist, synced on every phone that opens your link.</p><button id="start">Start our family list</button><button class="alt" id="usepin">I have a household PIN</button><p id="lerr"></p></div>
 <form id="gate" hidden><p>Enter your household PIN</p><input id="pin" inputmode="numeric" autocomplete="off"><button>Open list</button><p id="err"></p></form>
-<main id="top"><div id="meta" hidden><b>Our list</b><input id="title" placeholder="List name, e.g. The Smiths"><input id="names" placeholder="Who is going? e.g. Sam, Alex, Mia"><b style="display:block;margin-top:10px">I am</b><select id="me"></select></div><div id="list"></div></main>
+<main id="top">
+ <div class="card" id="onboard" hidden><b>Who is going?</b><p style="margin:6px 0">Type a name and tap Add. Everyone gets their own checklist.</p><input id="newname" placeholder="First name" maxlength="30"><button class="big" id="addperson">Add person</button></div>
+ <div id="people" hidden>
+  <div id="tabs"></div>
+  <div id="pbar"><button id="addtab" class="alt">+ Add person</button><button id="ren" class="alt">Rename</button><button id="rem" class="alt">Remove</button></div>
+  <div class="card" id="titlecard"><b>List name</b> <input id="title" placeholder="e.g. The Smiths" maxlength="40"></div>
+  <details class="card" id="sugg"><summary>Suggested extras (tap to add)</summary><div class="chips" id="chips"></div></details>
+  <div id="list"></div>
+ </div>
+</main>
+<div id="tut" hidden><div class="box"><div class="em" id="tem"></div><h3 id="tt"></h3><p id="tp"></p><div class="dots" id="tdots"></div><div class="row"><button class="alt" id="tback">Back</button><button id="tnext">Next</button></div><button class="skip" id="tskip">Skip tutorial</button></div></div>
 <script>
 const DATA=[["TRAVEL DOCUMENTS", "🛂", ["Cruise Documents", "Passport/Birth Certificates", "Cash/Credit Cards", "Wallet/Purse", "Valid Driver's License/ID", "Luggage Tags"]], ["LUGGAGE", "🧳", ["Suitcases", "Luggage Tags", "Packing Cubes", "Wet/Dry Bag", "Beach Bag"]], ["CLOTHING (x # of Days)", "👕", ["T-Shirts/Polo", "Shorts/Capris", "Swimwear/Cover Up", "Sundresses", "Light Sweater/Pull Over", "Formal Wear"]], ["SHOES", "🩴", ["Flip Flop/Sandals", "Closed Toe Water Shoes", "Formal Shoes"]], ["ACCESSORIES", "🕶️", ["Sunglasses", "Sun/baseball Hat", "Jewelry"]], ["ELECTRONICS", "📱", ["Phone", "Waterproof Phone Case", "Headphones", "Power Strip (NON SURGE)", "All Chargers", "Laptop/iPad/Kindle", "Camera/Go Pro"]], ["MEDICATION", "💊", ["Daily Medicine (x # of Days)", "Seasick Medicine", "OTC Medicine (Tylenol,Pepto, Ect.)"]], ["TOILETRIES", "🧴", ["Sunscreen/Sun Tan Lotion", "Aloe Vera Gel", "Shampoo/Conditioner/Bodywash", "Feminine Products", "Makeup", "Hair Care"]], ["EXTRAS", "🛟", ["Lanyard", "Tobacco Products", "Wine", "Soda", "Refillable Cup/Water Bottle", "Domino/Playing Cards", "Rain Poncho"]]];
+const SUGG=[[0,"Health insurance cards"],[0,"Travel insurance details"],[0,"Small bills for tips"],[1,"Magnetic hooks (cabin walls)"],[5,"Portable power bank"],[6,"Motion sickness bands"],[6,"Copies of prescriptions"],[7,"Hand sanitizer"],[7,"Bug spray"],[8,"Snacks for the trip"],[8,"Swim vest (kids)"],[8,"Zip bags for wet clothes"]];
+const STEPS=[["👋","Welcome!","This is your family's packing list. It takes one minute to learn. You can skip this at any time."],
+["👨‍👩‍👧","Add everyone going","Type each person's first name and tap Add. Every person gets their own checklist."],
+["✅","Tick things off","Tap a name at the top to see that person's list. Tap the box next to an item when it is packed."],
+["✏️","Forgot something?","At the bottom of each group there is a box that says Add your own item. Type it and tap Add. You can also tap Suggested extras for ideas."],
+["📲","Share with family","Tap Share this list and text the link. Everyone who opens it sees the same ticks, right away."]];
 const $=id=>document.getElementById(id);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let pin="",code="";
-try{pin=localStorage.getItem("chorewars_pin")||"";code=localStorage.getItem("packing_family")||""}catch{}
-const m=location.hash.match(/k=([A-Za-z0-9]{12})/);
-if(m){code=m[1];try{localStorage.setItem("packing_family",code)}catch{}history.replaceState(null,"",location.pathname)}
+const lsGet=k=>{try{return localStorage.getItem(k)||""}catch{return ""}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let pin=lsGet("chorewars_pin"),code=lsGet("packing_family");
+const mm=location.hash.match(/k=([A-Za-z0-9]{12})/);
+if(mm){code=mm[1];lsSet("packing_family",code);history.replaceState(null,"",location.pathname)}
 const authH=()=>code?{"x-family-code":code}:{"x-household-pin":pin};
 const KEY=()=>"packing_state"+(code?"_"+code:"");
-let S=read(KEY(),null)||{items:read("packing_items"+(code?"_"+code:""),{}),custom:[],meta:{t:0}};
-S.items=S.items||{};S.custom=S.custom||[];S.meta=S.meta||{t:0};
-let busy=false,note="",version=null,built="",me=(()=>{try{return localStorage.getItem("packing_me")||""}catch{return ""}})();
+let S=read(KEY(),null)||{items:read("packing_items"+(code?"_"+code:""),{}),custom:[],people:[],meta:{t:0}};
+S.items=S.items||{};S.custom=S.custom||[];S.people=S.people||[];S.meta=S.meta||{t:0};
+let busy=false,note="",version=null,built="",cur=lsGet("packing_cur");
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const live=()=>S.custom.filter(c=>!c.del);
-const allIds=()=>DATA.flatMap((c,i)=>c[2].map((_,j)=>i+"-"+j)).concat(live().map(c=>c.id));
-const names=()=>(S.meta.names||"").split(",").map(x=>x.trim()).filter(Boolean);
-function row(id,text,by,custom){return `<label data-id="${id}"><span>${esc(text)}<small>${by?"packed by "+esc(by):""}</small></span><input type="checkbox" id="c${id}">${custom?`<button type="button" class="del" data-del="${id}" aria-label="Remove">&times;</button>`:""}</label>`}
-function build(){
-  const sig=JSON.stringify(live().map(c=>[c.id,c.cat,c.name]));
+const people=()=>S.people.filter(p=>!p.del);
+const curP=()=>people().find(p=>p.id===cur)||people()[0];
+const baseIds=()=>DATA.flatMap((c,i)=>c[2].map((_,j)=>i+"-"+j));
+const customOf=pid=>S.custom.filter(c=>c.pid===pid&&!c.del);
+const idsFor=pid=>baseIds().concat(customOf(pid).map(c=>c.id));
+const K=(pid,id)=>pid+":"+id;
+const count=pid=>{const ids=idsFor(pid);return[ids.filter(i=>S.items[K(pid,i)]?.v).length,ids.length]};
+function norm(){ // older lists had one shared checklist: hand it to the first person
+  const f=people()[0];if(!f)return;
+  for(const k of Object.keys(S.items)){if(!k.includes(":")){const v=S.items[k];delete S.items[k];const nk=K(f.id,k);if(!S.items[nk]||v.t>S.items[nk].t)S.items[nk]=v}}
+  S.custom.forEach(c=>{if(!c.pid)c.pid=f.id});
+}
+function row(id,text,custom){return `<label><span>${esc(text)}</span><input type="checkbox" data-id="${id}">${custom?`<button type="button" class="del" data-del="${id}" aria-label="Remove">&times;</button>`:""}</label>`}
+function build(p){
+  const sig=JSON.stringify([p.id,customOf(p.id).map(c=>[c.id,c.cat,c.name])]);
   if(sig===built)return;built=sig;
-  $("list").innerHTML=DATA.map((c,i)=>`<section><h2>${c[1]} ${c[0]}</h2>${c[2].map((t,j)=>row(i+"-"+j,t,"",false)).join("")}${live().filter(x=>x.cat===i).map(x=>row(x.id,x.name,"",true)).join("")}<div class="add"><input data-add="${i}" placeholder="Add your own item" maxlength="80"><button type="button" data-addbtn="${i}">Add</button></div></section>`).join("");
+  const cu=customOf(p.id);
+  $("list").innerHTML=DATA.map((c,i)=>`<section><h2>${c[1]} ${esc(c[0])}</h2>${c[2].map((t,j)=>row(i+"-"+j,t,false)).join("")}${cu.filter(x=>x.cat===i).map(x=>row(x.id,x.name,true)).join("")}<div class="add"><input data-add="${i}" placeholder="Add your own item" maxlength="80"><button type="button" data-addbtn="${i}">Add</button></div></section>`).join("");
+  $("chips").innerHTML=SUGG.filter(s=>!cu.some(c=>c.name===s[1])).map(s=>`<button type="button" class="chip" data-sc="${s[0]}" data-sn="${esc(s[1])}">+ ${esc(s[1])}</button>`).join("")||"<span>All added.</span>";
 }
 function render(){
-  build();
-  const ids=allIds();
-  ids.forEach(id=>{const b=$("c"+id);if(!b)return;const it=S.items[id];b.checked=!!it?.v;const l=b.parentNode;l.classList.toggle("on",b.checked);l.querySelector("small").textContent=b.checked&&it.by?"packed by "+it.by:""});
-  const n=ids.filter(id=>S.items[id]?.v).length;
-  $("status").textContent=(S.meta.title?S.meta.title+" · ":"")+n+" of "+ids.length+" packed"+(note?" · "+note:"");
+  const ps=people(),has=ps.length>0;
+  $("onboard").hidden=has;$("people").hidden=!has;
+  if(!has){$("status").textContent=(S.meta.title?S.meta.title+" · ":"")+"add who is going"+(note?" · "+note:"");return}
+  const p=curP();cur=p.id;lsSet("packing_cur",cur);
+  $("tabs").innerHTML=ps.map(x=>{const[n,t]=count(x.id);return `<button type="button" class="tab${x.id===cur?" sel":""}" data-tab="${x.id}">${esc(x.name)}<small>${n}/${t}</small></button>`}).join("");
+  build(p);
+  document.querySelectorAll("#list input[type=checkbox]").forEach(b=>{const on=!!S.items[K(cur,b.dataset.id)]?.v;b.checked=on;b.parentNode.classList.toggle("on",on)});
+  const[n,t]=count(cur);
+  $("status").textContent=(S.meta.title?S.meta.title+" · ":"")+p.name+": "+n+" of "+t+" packed"+(note?" · "+note:"");
   if(document.activeElement!==$("title"))$("title").value=S.meta.title||"";
-  if(document.activeElement!==$("names"))$("names").value=S.meta.names||"";
-  const nm=names();$("me").innerHTML='<option value="">(not set)</option>'+nm.map(x=>`<option${x===me?" selected":""}>${esc(x)}</option>`).join("");
 }
 function save(){write(KEY(),S);render();sync()}
-$("list").onchange=e=>{if(e.target.type!=="checkbox")return;S.items[e.target.id.slice(1)]={v:e.target.checked,t:Date.now(),by:e.target.checked?me:""};save()};
-$("list").onclick=e=>{
-  const d=e.target.dataset;
+$("tabs").onclick=e=>{const id=e.target.closest("[data-tab]")?.dataset.tab;if(id){cur=id;lsSet("packing_cur",id);built="";render();scrollTo(0,0)}};
+$("list").onchange=e=>{if(e.target.type!=="checkbox")return;S.items[K(cur,e.target.dataset.id)]={v:e.target.checked,t:Date.now()};save()};
+$("list").onclick=e=>{const d=e.target.dataset;
   if(d.del){const c=S.custom.find(x=>x.id===d.del);if(c){c.del=true;c.t=Date.now();save()}}
-  if(d.addbtn!==undefined){const inp=document.querySelector(`[data-add="${d.addbtn}"]`);addItem(+d.addbtn,inp)}
-};
+  if(d.addbtn!==undefined)addItem(+d.addbtn,document.querySelector(`[data-add="${d.addbtn}"]`))};
 $("list").onkeydown=e=>{if(e.key==="Enter"&&e.target.dataset.add!==undefined){e.preventDefault();addItem(+e.target.dataset.add,e.target)}};
-function addItem(cat,inp){const name=inp.value.trim();if(!name)return;S.custom.push({id:"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat,name,t:Date.now()});inp.value="";save()}
-const metaSave=()=>{S.meta={...S.meta,title:$("title").value.trim(),names:$("names").value,t:Date.now()};write(KEY(),S);sync();render()};
-$("title").onchange=metaSave;$("names").onchange=metaSave;
-$("me").onchange=()=>{me=$("me").value;try{localStorage.setItem("packing_me",me)}catch{}};
+function addItem(cat,inp){const name=inp.value.trim();if(!name)return;S.custom.push({id:"x"+rid(),pid:cur,cat,name,t:Date.now()});inp.value="";save()}
+$("chips").onclick=e=>{const d=e.target.dataset;if(d.sn===undefined)return;S.custom.push({id:"x"+rid(),pid:cur,cat:+d.sc,name:d.sn,t:Date.now()});save()};
+function addPerson(name){name=(name||"").trim();if(!name)return;const p={id:"u"+rid(),name,t:Date.now()};S.people.push(p);cur=p.id;built="";norm();save();scrollTo(0,0)}
+$("addperson").onclick=()=>{addPerson($("newname").value);$("newname").value=""};
+$("newname").onkeydown=e=>{if(e.key==="Enter")$("addperson").click()};
+$("addtab").onclick=()=>{const n=prompt("Name of the person to add:");if(n)addPerson(n)};
+$("ren").onclick=()=>{const p=curP(),n=prompt("New name:",p.name);if(n&&n.trim()){p.name=n.trim();p.t=Date.now();save()}};
+$("rem").onclick=()=>{const p=curP();if(confirm("Remove "+p.name+" and their checklist?")){p.del=true;p.t=Date.now();built="";save()}};
+$("title").onchange=()=>{S.meta={...S.meta,title:$("title").value.trim(),t:Date.now()};save()};
 function merge(r){
   if(!r)return;
-  for(const [k,v] of Object.entries(r.items||r.state?.items||{})) if(!S.items[k]||v.t>S.items[k].t) S.items[k]=v;
+  for(const[k,v]of Object.entries(r.items||{}))if(!S.items[k]||v.t>S.items[k].t)S.items[k]=v;
   for(const c of r.custom||[]){const l=S.custom.find(x=>x.id===c.id);if(!l)S.custom.push(c);else if(c.t>l.t)Object.assign(l,c)}
+  for(const p of r.people||[]){const l=S.people.find(x=>x.id===p.id);if(!l)S.people.push(p);else if(p.t>l.t)Object.assign(l,p)}
   if(r.meta&&(r.meta.t||0)>(S.meta.t||0))S.meta=r.meta;
+  norm();
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const snap=s=>({i:s.items||{},c:s.custom||[],p:s.people||[],m:s.meta||{t:0}});
 async function sync(){
   if(!(pin||code)||busy)return;busy=true;
   try{
@@ -85,9 +141,9 @@ async function sync(){
     let res=await fetch("/api/state",{headers:h});
     if(res.status===401||res.status===404){if(code){forgetFamily();return}showGate("That PIN did not work.");return}
     if(!res.ok)throw 0;
-    let st=await res.json();version=st.version;
+    const st=await res.json();version=st.version;
     const remote=st.state||{};merge(remote);
-    if(!same({i:S.items,c:S.custom,m:S.meta},{i:remote.items||{},c:remote.custom||[],m:remote.meta||{t:0}})){
+    if(!same(snap(S),snap(remote))){
       res=await fetch("/api/state",{method:"POST",headers:{...h,"content-type":"application/json"},body:JSON.stringify({state:S,version})});
       if(res.status===409){const c=await res.json();merge(c.state);version=c.version;busy=false;return sync()}
       if(!res.ok)throw 0;version=(await res.json()).version;
@@ -96,23 +152,25 @@ async function sync(){
   }catch{note="offline, saved on this phone"}
   finally{busy=false;render()}
 }
-function forgetFamily(){try{localStorage.removeItem("packing_family")}catch{}code="";$("top").hidden=true;$("landing").hidden=false;$("lerr").textContent="That family link was not found."}
-function showLanding(){$("landing").hidden=false;$("top").hidden=true}
-$("start").onclick=async()=>{$("start").disabled=true;try{const r=await fetch("/api/family",{method:"POST"});if(!r.ok)throw 0;code=(await r.json()).code;localStorage.setItem("packing_family",code);location.reload()}catch{$("lerr").textContent="Could not start a list. Check your connection.";$("start").disabled=false}};
+function forgetFamily(){lsSet("packing_family","");code="";$("top").hidden=true;$("landing").hidden=false;$("lerr").textContent="That family link was not found."}
+$("start").onclick=async()=>{$("start").disabled=true;try{const r=await fetch("/api/family",{method:"POST"});if(!r.ok)throw 0;code=(await r.json()).code;lsSet("packing_family",code);location.reload()}catch{$("lerr").textContent="Could not start a list. Check your connection.";$("start").disabled=false}};
 $("usepin").onclick=()=>{$("landing").hidden=true;showGate()};
 $("share").onclick=async()=>{const u=location.origin+"/#k="+code;if(navigator.share){try{await navigator.share({title:"Cruise packing list",text:"Our family packing list:",url:u});return}catch{}}try{await navigator.clipboard.writeText(u);alert("Link copied. Send it to your family.")}catch{prompt("Copy this link",u)}};
 function showGate(msg){$("gate").hidden=false;$("top").hidden=true;$("err").textContent=msg||""}
-$("gate").onsubmit=e=>{e.preventDefault();pin=$("pin").value.trim();if(!pin)return;try{localStorage.setItem("chorewars_pin",pin)}catch{}$("gate").hidden=true;$("top").hidden=false;sync()};
+$("gate").onsubmit=e=>{e.preventDefault();pin=$("pin").value.trim();if(!pin)return;lsSet("chorewars_pin",pin);$("gate").hidden=true;$("top").hidden=false;sync()};
+// Tutorial
+let step=0;
+function tut(){const s=STEPS[step];$("tem").textContent=s[0];$("tt").textContent=s[1];$("tp").textContent=s[2];
+  $("tdots").innerHTML=STEPS.map((_,i)=>`<i class="${i===step?"on":""}"></i>`).join("");
+  $("tback").style.visibility=step?"visible":"hidden";$("tnext").textContent=step===STEPS.length-1?"Got it!":"Next"}
+function openTut(){step=0;tut();$("tut").hidden=false}
+function closeTut(){$("tut").hidden=true;lsSet("packing_tut","1")}
+$("tnext").onclick=()=>{if(step>=STEPS.length-1)closeTut();else{step++;tut()}};
+$("tback").onclick=()=>{if(step>0){step--;tut()}};
+$("tskip").onclick=closeTut;$("help").onclick=openTut;
 if(code)document.body.classList.add("fam");
-$("meta").hidden=false;
-if(code||pin){$("landing").hidden=true;render();sync()}else{showLanding()}
+if(code||pin){$("landing").hidden=true;norm();render();sync();if(!lsGet("packing_tut"))openTut()}
+else{$("landing").hidden=false;$("top").hidden=true;if(!lsGet("packing_tut"))openTut()}
 setInterval(sync,10000);addEventListener("online",sync);
-if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
-("usepin").onclick=()=>{$("landing").hidden=true;showGate()};
-$("share").onclick=async()=>{const u=location.origin+"/#k="+code;if(navigator.share){try{await navigator.share({title:"Cruise packing list",text:"Our family packing list:",url:u});return}catch{}}try{await navigator.clipboard.writeText(u);alert("Link copied. Send it to your family.")}catch{prompt("Copy this link",u)}};
-function showGate(msg){$("gate").hidden=false;$("list").hidden=true;$("err").textContent=msg||""}
-$("gate").onsubmit=e=>{e.preventDefault();pin=$("pin").value.trim();if(!pin)return;try{localStorage.setItem("chorewars_pin",pin)}catch{}$("gate").hidden=true;$("list").hidden=false;sync()};
-if(code)document.body.classList.add("fam");render();if(code||pin){$("landing").hidden=true;sync()}else{$("list").hidden=true;showLanding()}
-setInterval(sync,10000); addEventListener("online",sync);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
 </script></body></html>
