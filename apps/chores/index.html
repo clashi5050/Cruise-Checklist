@@ -107,7 +107,9 @@ const STEPS=[["👋","Welcome!","This is your family's packing list. It takes on
 ["✏️","Forgot something?","At the bottom of each group there is a box that says Add your own item. Type it and tap Add. You can also tap Suggested extras for ideas."],
 ["🏠","Family and Before you go","The red tabs hold things for the whole family, like wipes and a fan, and a to-do list for before you leave home."],
 ["⏳","Set your sail date","Pick your sail date at the top to see a countdown. You can also add reminders to your phone calendar."],
-["📲","Share with family","Tap Share / invite. Text the link, or let someone scan the QR code. Everyone who opens it sees the same ticks, right away."]];
+["🔄","How syncing works","Your family list has its own private link. Everyone who opens that link sees the same list. When one person ticks or adds something, it shows up on the other phones within about 10 seconds. No internet? Keep using it, and it syncs when you are back online. Latest change wins."],
+["👪","Start a family list","Tap Start our family list, then Share / invite and send the link or QR code. On each phone, tap Set who is using this phone so ticks show the right name. Keep the link private. Anyone who has it can edit."],
+["📲","Share with family","Tap Share / invite. Text the link, or let someone scan the QR code."]];
 const $=id=>document.getElementById(id);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
